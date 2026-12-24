@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 let scene, camera, renderer, controls, raycaster, mouse, markerGroup;
-const PLANE_RATIO = 2190 / 1240; // sesuaikan dengan rasio gambar terra-map.jpg
+const PLANE_RATIO = 2190 / 1240; // sesuaikan dengan rasio gambar terraknights-map.jpeg
 
 function initThreeMap() {
   const stage = document.getElementById('mapStage');

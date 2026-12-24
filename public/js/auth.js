@@ -8,13 +8,13 @@
 ============================================================ */
 
 async function initAuthHeader() {
-  const controls = document.querySelector('.controls');
+  const header = document.querySelector('header');
 
   try {
     const res = await fetch('/api/session');
     const data = await res.json();
 
-    if (!controls) return data;
+    if (!header) return data;
 
     if (data.loggedIn) {
       const userBox = document.createElement('div');
@@ -24,7 +24,7 @@ async function initAuthHeader() {
         <a href="account.html" class="secondary-btn">AKUN SAYA</a>
         <button id="logoutBtn" class="secondary-btn">LOGOUT</button>
       `;
-      controls.appendChild(userBox);
+      header.appendChild(userBox);
 
       document.getElementById('logoutBtn').addEventListener('click', async () => {
         await fetch('/api/logout', { method: 'POST' });
@@ -43,7 +43,7 @@ async function initAuthHeader() {
         <a href="login.html" class="secondary-btn">LOGIN</a>
         <a href="register.html" class="rhodes-btn">DAFTAR</a>
       `;
-      controls.appendChild(authBox);
+      header.appendChild(authBox);
     }
 
     return data;
@@ -51,4 +51,34 @@ async function initAuthHeader() {
     console.error('Gagal cek sesi login:', err);
     return { loggedIn: false };
   }
+}
+
+/* Simpan tinggi header aktual ke CSS variable --header-h,
+   supaya panel & elemen fixed lain tidak tertutup header yang bisa wrap. */
+function initHeaderHeightVar() {
+  const header = document.querySelector('header');
+  if (!header) return;
+
+  const update = () => {
+    const h = Math.ceil(header.getBoundingClientRect().height);
+    document.documentElement.style.setProperty('--header-h', h + 'px');
+  };
+
+  update();
+
+  if (window.ResizeObserver) {
+    new ResizeObserver(update).observe(header);
+  } else {
+    window.addEventListener('resize', update);
+  }
+  window.addEventListener('load', update);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(update).catch(() => {});
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initHeaderHeightVar);
+} else {
+  initHeaderHeightVar();
 }

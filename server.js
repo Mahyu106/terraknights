@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const mysql = require('mysql2/promise');
 const session = require('express-session');
@@ -14,12 +15,14 @@ app.use(session({
 }));
 
 const pool = mysql.createPool({
-  host: process.env.DB_HOST,
-  port: process.env.DB_PORT || 3306,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-  ssl: { rejectUnauthorized: false }
+  host: process.env.DB_HOST || 'localhost',
+  port: Number(process.env.DB_PORT) || 3306,
+  user: process.env.DB_USER || 'root',
+  password: process.env.DB_PASSWORD ?? '',
+  database: process.env.DB_NAME || 'terraknights',
+  // SSL hanya dipakai kalau hosting database mewajibkannya (set DB_SSL=true).
+  // MySQL lokal (XAMPP/Laragon) biasanya tidak mendukung SSL.
+  ...(process.env.DB_SSL === 'true' ? { ssl: { rejectUnauthorized: false } } : {})
 });
 
 // ============================================================
@@ -164,17 +167,22 @@ app.post('/api/register', async (req, res) => {
 // tulis-data (POST/PUT/DELETE) tetap khusus admin
 // ============================================================
 app.get('/api/entities', async (req, res) => {
-  const [entities] = await pool.query('SELECT * FROM entities');
-  const [paragraphs] = await pool.query('SELECT * FROM lore_paragraphs ORDER BY paragraph_order');
-  const [operators] = await pool.query('SELECT * FROM operators');
+  try {
+    const [entities] = await pool.query('SELECT * FROM entities');
+    const [paragraphs] = await pool.query('SELECT * FROM lore_paragraphs ORDER BY paragraph_order');
+    const [operators] = await pool.query('SELECT * FROM operators');
 
-  const result = entities.map(e => ({
-    ...e,
-    lore: paragraphs.filter(p => p.entity_id === e.id).map(p => p.content),
-    operators: operators.filter(o => o.entity_id === e.id)
-  }));
+    const result = entities.map(e => ({
+      ...e,
+      lore: paragraphs.filter(p => p.entity_id === e.id).map(p => p.content),
+      operators: operators.filter(o => o.entity_id === e.id)
+    }));
 
-  res.json(result);
+    res.json(result);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Terjadi kesalahan server.' });
+  }
 });
 
 app.post('/api/entities', requireAdmin, async (req, res) => {
@@ -298,4 +306,5 @@ app.delete('/api/operators/:id', requireAdmin, async (req, res) => {
 
 app.use(express.static('public'));
 
-app.listen(3000, () => console.log('Server jalan di http://localhost:3000'));
+const PORT = Number(process.env.PORT) || 3000;
+app.listen(PORT, () => console.log(`Server jalan di http://localhost:${PORT}`));

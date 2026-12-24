@@ -20,9 +20,16 @@ body{
   background:var(--bg);
   color:var(--text);
   font-family:'IBM Plex Sans', sans-serif;
-  overflow:hidden;
   position:relative;
 }
+body.map-body{
+  height:100vh;
+  height:100dvh;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+img{max-width:100%;}
 
 body::before{
   content:"";
@@ -40,18 +47,21 @@ body::before{
 
 /* ---------- Header ---------- */
 header{
-  position:fixed; top:0; left:0; right:0;
-  height:76px;
+  position:sticky; top:0; left:0; right:0;
+  min-height:76px;
   display:flex;
+  flex-wrap:wrap;
   align-items:center;
-  justify-content:space-between;
-  padding:0 28px;
+  justify-content:flex-start;
+  gap:10px 18px;
+  padding:10px 28px;
   background:linear-gradient(180deg, rgba(11,13,16,0.97), rgba(11,13,16,0.85));
   border-bottom:1px solid var(--border);
   z-index:100;
   backdrop-filter:blur(6px);
+  flex-shrink:0;
 }
-.brand{display:flex; align-items:center; gap:14px;}
+.brand{display:flex; align-items:center; gap:14px; margin-right:auto; min-width:0;}
 .brand-mark{
   width:34px; height:34px;
   border:1.5px solid var(--accent);
@@ -81,8 +91,17 @@ header{
   margin-top:2px;
 }
 
-.controls{display:flex; align-items:center; gap:18px;}
-.search-wrap{position:relative;}
+.controls{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:10px 14px;
+  min-width:0;
+}
+.controls .secondary-btn,
+.controls .rhodes-btn{ white-space:nowrap; }
+.search-wrap{position:relative; flex:0 1 220px; min-width:150px;}
 .search-wrap input{
   background:var(--bg-panel);
   border:1px solid var(--border);
@@ -90,7 +109,7 @@ header{
   font-family:'IBM Plex Mono', monospace;
   font-size:12px;
   padding:9px 14px 9px 32px;
-  width:220px;
+  width:100%;
   outline:none;
   transition:border-color .2s;
 }
@@ -150,8 +169,10 @@ header{
 
 /* ---------- Map ---------- */
 .map-stage{
-  position:absolute;
-  top:76px; left:0; right:0; bottom:0;
+  position:relative;
+  flex:1 1 auto;
+  min-height:0;
+  width:100%;
   background-color:#05070a;
   background-image:
     linear-gradient(rgba(74,140,150,0.10) 1px, transparent 1px),
@@ -175,7 +196,7 @@ header{
   flex:0 0 auto;
   width:100%;
   height:100%;
-  background-image:url('../assets/terra-map.jpeg');
+  background-image:url('../assets/terraknights-map.jpeg');
   background-size:cover;
   background-position:center;
   box-shadow:0 0 0 1px var(--border), 0 30px 80px rgba(0,0,0,0.6);
@@ -273,9 +294,10 @@ header{
 /* ---------- Side Panel ---------- */
 .panel{
   position:fixed;
-  top:76px; right:0; bottom:0;
+  top:var(--header-h, 76px); right:0; bottom:0;
   width:420px;
   max-width:92vw;
+  max-height:calc(100dvh - var(--header-h, 76px));
   background:var(--bg-panel);
   border-left:1px solid var(--border);
   transform:translateX(100%);
@@ -328,6 +350,8 @@ header{
   font-size:28px;
   letter-spacing:1px;
   line-height:1.1;
+  padding-right:32px;
+  overflow-wrap:anywhere;
 }
 .panel-head .region{
   font-family:'IBM Plex Mono', monospace;
@@ -335,6 +359,7 @@ header{
   color:var(--text-muted);
   margin-top:6px;
   letter-spacing:0.5px;
+  overflow-wrap:anywhere;
 }
 
 .panel-body{
@@ -352,6 +377,8 @@ header{
   letter-spacing:1px;
   margin-bottom:18px;
   display:flex;
+  flex-wrap:wrap;
+  gap:4px 12px;
   justify-content:space-between;
   border-bottom:1px dashed var(--border);
   padding-bottom:10px;
@@ -417,25 +444,51 @@ footer{
   opacity:0.7;
 }
 
-@media (max-width: 780px){
-  header{
-    flex-wrap:wrap;
-    height:auto;
-    padding:12px 16px;
-    row-gap:10px;
-  }
+/* Tablet: kontrol pindah ke baris sendiri supaya tidak terpotong */
+@media (max-width: 1100px){
+  header{padding:10px 20px; gap:10px 14px;}
+  .counter{display:none;}
+  .controls{gap:8px 10px;}
+  .search-wrap{flex-basis:180px;}
+}
+
+@media (max-width: 900px){
+  header{padding:12px 18px; gap:10px;}
   .brand-text p{display:none;}
   .controls{
     width:100%;
-    gap:10px;
-    justify-content:space-between;
+    order:10;
+    justify-content:flex-start;
+    gap:8px;
   }
-  .counter{display:none;}
-  .filters{display:none;}
-  .search-wrap{flex:1; min-width:0;}
-  .search-wrap input{width:100%;}
-  .rhodes-btn{font-size:9.5px; padding:8px 10px; flex-shrink:0;}
-  .map-stage{ top:118px; }
+  .user-box{
+    order:5;
+    margin-left:auto;
+    padding-left:0;
+    border-left:none;
+    justify-content:flex-end;
+  }
+  .search-wrap{flex:1 1 200px; min-width:0;}
+  .filters{flex-wrap:wrap;}
+}
+
+@media (max-width: 780px){
+  header{padding:10px 16px; gap:10px;}
+  .brand{gap:10px;}
+  .brand-text h1{font-size:18px; letter-spacing:2px;}
+  .controls{width:100%; order:10; justify-content:flex-start; gap:8px;}
+  .search-wrap{order:-1; flex:1 1 100%; min-width:0;}
+  .filters{
+    order:2;
+    flex:1 1 100%;
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    gap:6px;
+    padding-bottom:2px;
+    scrollbar-width:thin;
+  }
+  .filter-chip{flex:0 0 auto; white-space:nowrap;}
+  .controls .rhodes-btn{font-size:9.5px; padding:8px 10px; flex-shrink:0;}
   .map-frame{box-shadow:0 0 0 1px var(--border), 0 16px 40px rgba(0,0,0,0.5);}
   .zoom-controls{right:14px; bottom:14px;}
   .tick-label{display:none;}
@@ -444,7 +497,16 @@ footer{
   .corner.tr{top:10px; right:10px;}
   .corner.bl{bottom:10px; left:10px;}
   .corner.br{bottom:10px; right:10px;}
-  .panel{ top:118px; width:100%; }
+  .panel{width:100%; max-width:100%;}
+  footer{display:none;}
+}
+
+@media (max-width: 480px){
+  .brand-text h1{font-size:16px; letter-spacing:1.5px;}
+  .brand-mark{width:30px; height:30px;}
+  .panel-head{padding:20px 18px 14px;}
+  .panel-body{padding:18px 18px 26px;}
+  .panel-close{top:16px; right:14px;}
 }
 
 @media (prefers-reduced-motion: reduce){
@@ -583,8 +645,9 @@ footer{
 
 .operator-modal-content{
   position:relative;
-  width:380px; max-width:90vw;
+  width:380px; max-width:calc(100vw - 24px);
   max-height:85vh;
+  max-height:85dvh;
   overflow-y:auto;
   background:var(--bg-panel);
   border:1px solid var(--border);
@@ -624,6 +687,8 @@ footer{
   font-weight:700;
   font-size:24px;
   margin-bottom:6px;
+  padding-right:32px;
+  overflow-wrap:anywhere;
 }
 .operator-modal-conn-type{
   font-family:'IBM Plex Mono', monospace;
@@ -637,5 +702,9 @@ footer{
   line-height:1.75;
   color:var(--text);
   margin-bottom:12px;
+}
+
+@media (max-width: 480px){
+  .operator-modal-content{ padding:22px 18px 20px; }
 }
 

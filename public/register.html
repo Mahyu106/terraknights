@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TERRA ARCHIVE — Daftar Akun</title>
+<title>TERRAKNIGHTS — Daftar Akun</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -12,14 +12,22 @@
 <link rel="stylesheet" href="css/admin.css">
 <style>
   body.login-body{
-    overflow:auto; height:100vh;
-    display:flex; align-items:center; justify-content:center;
+    min-height:100vh;
+    min-height:100dvh;
+    height:auto;
+    overflow:auto;
+    display:flex;
+    padding:24px 16px;
   }
   .login-box{
-    width:340px;
+    width:min(340px, 100%);
+    margin:auto;
     padding:32px;
     border:1px solid var(--border);
     background:var(--bg-panel);
+  }
+  @media (max-width: 420px){
+    .login-box{ padding:24px 20px; }
   }
   .login-box .brand{ justify-content:center; margin-bottom:24px; }
   .login-box h1{

@@ -51,6 +51,10 @@ async function initApp() {
 
 window.addEventListener('resize', fitMapFrame);
 
+  if (window.ResizeObserver) {
+    new ResizeObserver(fitMapFrame).observe(document.querySelector('.map-center'));
+  }
+
   buildNodes();
   fitMapFrame();
   initMapZoom();
